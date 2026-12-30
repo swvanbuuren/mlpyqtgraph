@@ -1,0 +1,88 @@
+# Tools and tasks. Only mise itself is installed by hand; Python and its
+# packages come from uv (pyproject.toml, uv.lock).
+
+[settings]
+lockfile = true
+
+[tools]
+uv = "0.14.0"
+prek = "0.6.2" # git hooks (prek.toml)
+git-cliff = "2.14.2" # version and release notes from the commits (cliff.toml)
+arbitre = "3.1.0" # lints the GitHub Actions workflows
+shellcheck = "0.12.0"
+
+[tasks.sync]
+description = 'Install Python, the package and the development tools'
+run = 'uv sync --all-groups'
+
+[tasks.setup]
+description = 'Bootstrap a fresh checkout: environment and git hooks'
+depends = ['sync']
+run = 'prek install --overwrite --prepare-hooks'
+
+[tasks.test]
+description = 'Run the tests without a display'
+depends = ['sync']
+env = { QT_QPA_PLATFORM = 'offscreen' }
+run = 'uv run --no-sync pytest'
+
+[tasks."test:python"]
+description = 'Run the tests on one Python version, such as 3.12, in its own environment'
+usage = 'arg "<version>"'
+env = { QT_QPA_PLATFORM = 'offscreen' }
+run = 'uv run --isolated --no-default-groups --group dev --python "${usage_version?}" pytest'
+
+[tasks."test:versions"]
+description = 'Run the tests on all supported Python versions, in parallel'
+depends = [
+  'test:python 3.12',
+  'test:python 3.13',
+  'test:python 3.14',
+  'test:python 3.15',
+]
+
+[tasks.example]
+description = 'Run an example, such as: mise run example surface (opens a window)'
+depends = ['sync']
+usage = 'arg "<name>" help="File name in examples/, without .py"'
+run = 'uv run --no-sync python "examples/${usage_name?}.py"'
+
+# Not part of `check` yet: the existing code does not pass (AGENTS.md).
+[tasks.lint]
+description = 'Lint, format check and type check of the Python code'
+depends = ['sync']
+run = [
+  'uv run --no-sync ruff check',
+  'uv run --no-sync ruff format --check',
+  'uv run --no-sync ty check',
+]
+
+[tasks."lint:setup"]
+description = 'Check the workflows, shell scripts, and file hygiene'
+run = [
+  'arbitre',
+  'shellcheck tools/*.sh',
+  'SKIP=no-commit-to-branch prek run --all-files',
+]
+
+[tasks."lint:commits"]
+description = 'Check the commit messages that are not on origin/master yet'
+run = 'bash tools/check_commits.sh'
+
+[tasks.docs]
+description = 'Build the documentation into site/'
+depends = ['sync']
+run = 'uv run --no-sync zensical build --clean'
+
+[tasks."docs:serve"]
+description = 'Serve the documentation with live reload'
+depends = ['sync']
+run = 'uv run --no-sync zensical serve'
+
+[tasks.release]
+description = 'Show the next version and its release notes; changes nothing'
+run = 'bash tools/release.sh'
+
+[tasks.check]
+description = 'Everything that must pass before a commit; CI runs the same tasks'
+depends = ['lint:setup', 'lint:commits', 'test', 'docs'] # in parallel

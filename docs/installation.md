@@ -42,7 +42,7 @@ python examples/minimal.py
     Could not load the Qt platform plugin "xcb" in "" even though it was found."
     ```
 
-    Then, you might need to install additional dependencies. On a Debian-based 
+    Then, you might need to install additional dependencies. On a Debian-based
     system, this is accomplished with:
 
     ```bash
