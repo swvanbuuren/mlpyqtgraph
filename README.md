@@ -51,13 +51,23 @@ Please refer to the [examples](/examples) for a few applications of mlpyqtgraph.
 Check out the [documentation](https://swvanbuuren.github.io/mlpyqtgraph/)!
 Please note that it's currently still under construction.
 
-## Pre-commit hooks
+## Development
 
-This repository comes with pre-commit hooks. To enable the hooks issue:
+Only [mise](https://mise.jdx.dev/installing-mise.html) is installed by hand; it
+installs the other tools, and [uv](https://docs.astral.sh/uv/) installs Python
+and the packages:
 
 ```bash
-uv run pre-commit install --install-hooks
+mise trust && mise install
+mise run setup    # environment and git hooks
+mise run check    # checks, tests and documentation, the same as CI
 ```
+
+`mise tasks` lists all tasks. Commit messages follow [Conventional
+Commits](https://www.conventionalcommits.org/): after a merge to `master`, CI
+derives the next version from them, updates the [changelog](CHANGELOG.md) and
+publishes the release. [AGENTS.md](AGENTS.md) describes the architecture and the
+rules for contributions, for people and AI agents alike.
 
 ## License
 
