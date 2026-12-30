@@ -1,0 +1,63 @@
+# Versions, CHANGELOG.md and release notes from the commit messages, see
+# https://git-cliff.org/docs/configuration. Used by tools/release.sh.
+# Same rules and layout as python-semantic-release, used up to v1.0.0.
+
+[remote]
+# Only the names below are used, for links; never call the GitHub API.
+offline = true
+
+[remote.github]
+owner = "swvanbuuren"
+repo = "mlpyqtgraph"
+
+[bump]
+# feat: minor; fix, perf: patch; breaking change of any type: major.
+features_always_bump_minor = true
+breaking_always_bump_major = true
+# These never trigger a release, unless the change is breaking (see
+# commit_preprocessors).
+no_increment_regex = "(?i)^(build|chore|ci|docs|refactor|revert|style|test)$"
+
+[changelog]
+header = """
+# CHANGELOG
+"""
+body = """
+{%- set url = "https://github.com/" ~ remote.github.owner ~ "/" ~ remote.github.repo -%}
+## {{ version | default(value="Unreleased") }} ({{ timestamp | default(value=now()) | date(format="%Y-%m-%d") }})
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group }}
+{% for commit in commits %}
+* {% if commit.breaking %}**Breaking:** {% endif %}\
+{{ commit.message | split(pat="\n") | first | trim | upper_first }} \
+([`{{ commit.id | truncate(length=7, end="") }}`]({{ url }}/commit/{{ commit.id }}))
+{% endfor %}\
+{% endfor %}"""
+trim = false
+
+[git]
+conventional_commits = true
+# Leaves out merge commits and the release commits ("1.0.0").
+filter_unconventional = true
+# no_increment_regex also ignores breaking changes. Mark the type of a breaking
+# commit ("refactor!: x" becomes "refactor-breaking!: x"), so it no longer
+# matches there and always gives a major release.
+commit_preprocessors = [
+  { pattern = '^(\w+)((\([^)]*\))?!:)', replace = "${1}-breaking${2}" },
+  { pattern = '(?s)^(\w+)((\([^)]*\))?: .*\nBREAKING[ -]CHANGE: )', replace = "${1}-breaking${2}" },
+]
+commit_parsers = [
+  { message = "(?i)^build", group = "Build System" },
+  { message = "(?i)^chore", group = "Chores" },
+  { message = "(?i)^ci", group = "Continuous Integration" },
+  { message = "(?i)^docs", group = "Documentation" },
+  { message = "(?i)^feat", group = "Features" },
+  { message = "(?i)^fix", group = "Bug Fixes" },
+  { message = "(?i)^perf", group = "Performance Improvements" },
+  { message = "(?i)^refactor", group = "Refactoring" },
+  { message = "(?i)^revert", group = "Reverts" },
+  { message = "(?i)^style", group = "Code Style" },
+  { message = "(?i)^test", group = "Testing" },
+]
+tag_pattern = "v[0-9].*"
+sort_commits = "newest"
