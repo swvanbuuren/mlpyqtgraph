@@ -1,0 +1,23 @@
+name: Set up mise
+description: >-
+  Install mise and the tools pinned in mise.toml and mise.lock, and restore
+  uv's caches. Every CI job then runs the same mise tasks as a local checkout.
+
+runs:
+  using: composite
+  steps:
+    - name: Install mise and the pinned tools
+      uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+      with:
+        # The mise version used locally; tools come from mise.lock (--locked).
+        version: 2026.12.15
+        cache: true
+
+    - name: Restore uv caches (packages and Python)
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/uv
+          ~/.local/share/uv/python
+        key: uv-${{ runner.os }}-${{ hashFiles('uv.lock', '.python-version') }}
+        restore-keys: uv-${{ runner.os }}-
