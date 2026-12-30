@@ -1,138 +1,215 @@
 [build-system]
-requires = ["setuptools"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
 
 [project]
 name = "mlpyqtgraph"
-version = "1.0.0"
+version = "1.0.0"  # changed by the release job only (tools/release.sh)
 description = "Matplotlib like plotting with pyqtgraph in python"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Sietze van Buuren", email = "s.van.buuren@gmail.com" }
 ]
 requires-python = ">=3.12"
 classifiers = [
     "Programming Language :: Python :: 3.12",
-    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Operating System :: OS Independent",
 ]
 urls = { Homepage = "https://github.com/swvanbuuren/mlpyqtgraph" }
 dependencies = [
-    "pyqtgraph==0.14.0",
-    "pqthreads==0.6.1",
-    "pyopengl==3.1.10",
+    "numpy>=2.0",
+    # Below the next minor version: we subclass pyqtgraph items, use some of
+    # their private attributes, and rely on the internals of pqthreads.
+    "pyqtgraph>=0.14,<0.15",
+    "pqthreads>=0.6.1,<0.7",
+    "pyopengl>=3.1.10,<4",  # 4.0 is not tested with the 3D items yet
 ]
 
 [dependency-groups]
 dev = [
-  "pre-commit-uv>=4.2.0",
-  "ruff>=0.7.4",
-  "pytest>=8.3.3",
-  "zensical>=0.0.55",
-  "mkdocstrings-python>=2.0.7",
+  "pytest>=9.2",
+  "ruff>=0.17.8",
+  "ty>=1.5",
+]
+docs = [
+  "zensical>=0.1.7",
+  "mkdocstrings-python>=2.0.12",
 ]
 
-[tool.setuptools.packages.find]
-include = ["mlpyqtgraph", "mlpyqtgraph.*"]
+[tool.uv]
+# Python itself comes from uv, never from the system.
+python-preference = "only-managed"
 
-[tool.semantic_release]
-version_variables = ["mlpyqtgraph/__init__.py:__version__"]
-version_toml = ["pyproject.toml:project.version"]
+[tool.uv.build-backend]
+module-root = ""  # the package is in the repository root, not in src/
 
-[tool.semantic_release.changelog]
-template_dir = ".github/templates"
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+# A figure that stays open blocks forever: end the run and show where.
+faulthandler_timeout = 60
+faulthandler_exit_on_timeout = true
+
+[tool.ty.src]
+include = ["mlpyqtgraph", "tests", "examples"]
+
+[tool.ty.rules]
+# Every possibly-wrong use is an error, not a warning.
+possibly-unresolved-reference = "error"
+possibly-missing-attribute = "error"
+possibly-missing-import = "error"
+redundant-cast = "error"
+unused-ignore-comment = "error"
 
 [tool.ruff]
 line-length = 80
 indent-width = 4
+# Derived from pyqtgraph; they keep its style, so both can be compared.
+extend-exclude = ["mlpyqtgraph/utils/GL*.py"]
 
 [tool.ruff.lint]
 preview = true
-extend-select = [
-  "D419",  # empty-docstring
-  "E501",  # line-too-long
-  "W291",  # trailing-whitespace
-  "PLC0414",  # useless-import-alias
-  "PLC2401",  # non-ascii-name
-  "PLC2801",  # unnecessary-dunder-call
-  "PLC3002",  # unnecessary-direct-lambda-call
-  "PLE0101",  # return-in-init
-  "F706",  # return-outside-function
-  "F704",  # yield-outside-function
-  "PLE0115",  # nonlocal-and-global
-  "PLE0116",  # continue-in-finally
-  "PLE0117",  # nonlocal-without-binding
-  "PLE0241",  # duplicate-bases
-  "PLE0302",  # unexpected-special-method-signature
-  "PLE0604",  # invalid-all-object
-  "PLE0605",  # invalid-all-format
-  "PLE0643",  # potential-index-error
-  "PLE0704",  # misplaced-bare-raise
-  "PLE1141",  # dict-iter-missing-items
-  "PLE1142",  # await-outside-async
-  "PLE1205",  # logging-too-many-args
-  "PLE1206",  # logging-too-few-args
-  "PLE1307",  # bad-string-format-type
-  "PLE1310",  # bad-str-strip-call
-  "PLE1507",  # invalid-envvar-value
-  "PLE1519",  # singledispatch-method
-  "PLE1520",  # singledispatchmethod-function
-  "PLE2502",  # bidirectional-unicode
-  "PLE2510",  # invalid-character-backspace
-  "PLE2512",  # invalid-character-sub
-  "PLE2513",  # invalid-character-esc
-  "PLE2514",  # invalid-character-nul
-  "PLE2515",  # invalid-character-zero-width-space
-  "PLE4703",  # modified-iterating-set
-  "PLR0124",  # comparison-with-itself
-  "PLR0202",  # no-classmethod-decorator
-  "PLR0203",  # no-staticmethod-decorator
-  "UP004",  # useless-object-inheritance
-  "PLR0206",  # property-with-parameters
-  "PLR0904",  # too-many-public-methods
-  "PLR0911",  # too-many-return-statements
-  "PLR0912",  # too-many-branches
-  "PLR0913",  # too-many-arguments
-  "PLR0914",  # too-many-locals
-  "PLR0915",  # too-many-statements
-  "PLR0916",  # too-many-boolean-expressions
-  "PLR0917",  # too-many-positional-arguments
-  "PLR1702",  # too-many-nested-blocks
-  "PLR1704",  # redefined-argument-from-local
-  "PLR1711",  # useless-return
-  "C416",  # unnecessary-comprehension
-  "PLR1733",  # unnecessary-dict-index-lookup
-  "PLR1736",  # unnecessary-list-index-lookup
-  "PLW0108",  # unnecessary-lambda
-  "PLW0120",  # useless-else-on-loop
-  "PLW0127",  # self-assigning-variable
-  "PLW0128",  # redeclared-assigned-name
-  "PLW0129",  # assert-on-string-literal
-  "B033",  # duplicate-value
-  "PLW0131",  # named-expr-without-context
-  "PLW0177",  # nan-comparison
-  "PLW0211",  # bad-staticmethod-argument
-  "PLW0245",  # super-without-brackets
-  "PLW0406",  # import-self
-  "PLW0602",  # global-variable-not-assigned
-  "PLW0603",  # global-statement
-  "PLW0604",  # global-at-module-level
-  "F401",  # unused-import
-  "F841",  # unused-variable
-  "E722",  # bare-except
-  "PLW0711",  # binary-op-exception
-  "PLW1501",  # bad-open-mode
-  "PLW1507",  # shallow-copy-environ
-  "PLW1508",  # invalid-envvar-default
-  "PLW1509",  # subprocess-popen-preexec-fn
-  "PLW1514",  # unspecified-encoding
-  "PLW2101",  # useless-with-lock
-  "PLW3301",  # nested-min-max
+# Rule families, by prefix (ruff wants names for single rules, below).
+select = [
+  "F",  # Pyflakes
+  "E",  # pycodestyle errors (PEP 8)
+  "W",  # pycodestyle warnings (PEP 8)
+  "I",  # isort
+  "N",  # pep8-naming (PEP 8)
+  "D",  # pydocstyle (PEP 257, Google convention below)
+  "UP",  # pyupgrade: syntax of the target Python version
+  "ANN",  # flake8-annotations: type hints on every function
+  "FA",  # flake8-future-annotations: no `from __future__` needed
+  "B",  # flake8-bugbear
+  "A",  # flake8-builtins
+  "C4",  # flake8-comprehensions
+  "FBT",  # flake8-boolean-trap: no positional booleans
+  "ISC",  # flake8-implicit-str-concat
+  "PIE",  # flake8-pie
+  "PT",  # flake8-pytest-style
+  "RET",  # flake8-return
+  "RSE",  # flake8-raise
+  "SIM",  # flake8-simplify
+  "SLF",  # flake8-self: no private access across modules
+  "ARG",  # flake8-unused-arguments
+  "PTH",  # flake8-use-pathlib
+  "T20",  # flake8-print: no print outside examples
+  "ERA",  # eradicate: no commented-out code
+  "PGH",  # pygrep-hooks: no blanket noqa / type: ignore
+  "FLY",  # flynt: f-strings over joins
+  "NPY",  # NumPy-specific rules
+  "PERF",  # Perflint
+  "FURB",  # refurb: modern idioms
+  "RUF",  # Ruff-specific rules
 ]
+# Single pylint rules on top of the families above.
+extend-select = [
+  "empty-docstring",
+  "line-too-long",
+  "trailing-whitespace",
+  "useless-import-alias",
+  "non-ascii-name",
+  "unnecessary-dunder-call",
+  "unnecessary-direct-lambda-call",
+  "return-in-init",
+  "return-outside-function",
+  "yield-outside-function",
+  "nonlocal-and-global",
+  "continue-in-finally",
+  "nonlocal-without-binding",
+  "duplicate-bases",
+  "unexpected-special-method-signature",
+  "invalid-all-object",
+  "invalid-all-format",
+  "potential-index-error",
+  "misplaced-bare-raise",
+  "dict-iter-missing-items",
+  "await-outside-async",
+  "logging-too-many-arguments",  # logging-too-many-args
+  "logging-too-few-arguments",  # logging-too-few-args
+  "bad-string-format-type",
+  "bad-str-strip-call",
+  "invalid-getenv-key",  # invalid-envvar-value
+  "singledispatch-method",
+  "singledispatchmethod-function",
+  "bidirectional-unicode",
+  "unescaped-backspace-character",  # invalid-character-backspace
+  "unescaped-substitute-character",  # invalid-character-sub
+  "unescaped-escape-character",  # invalid-character-esc
+  "unescaped-null-character",  # invalid-character-nul
+  "unescaped-zero-width-space-character",  # invalid-character-zero-width-space
+  "modified-iterating-set",
+  "comparison-with-itself",
+  "non-decorator-classmethod",  # no-classmethod-decorator
+  "non-decorator-staticmethod",  # no-staticmethod-decorator
+  "useless-object-inheritance",
+  "property-with-parameters",
+  "too-many-public-methods",
+  "too-many-return-statements",
+  "too-many-branches",
+  "too-many-parameters",  # too-many-arguments
+  "too-many-locals",
+  "too-many-statements",
+  "too-many-boolean-expressions",
+  "too-many-positional-parameters",  # too-many-positional-arguments
+  "too-many-nested-blocks",
+  "redefined-parameter-from-local",  # redefined-argument-from-local
+  "useless-return",
+  "unnecessary-comprehension",
+  "unnecessary-dict-index-lookup",
+  "unnecessary-list-index-lookup",
+  "unnecessary-lambda",
+  "useless-else-on-loop",
+  "self-assigning-variable",
+  "redeclared-assigned-name",
+  "assert-string-literal",  # assert-on-string-literal
+  "duplicate-value",
+  "named-expr-without-context",
+  "nan-comparison",
+  "bad-staticmethod-parameter",  # bad-staticmethod-argument
+  "super-without-brackets",
+  "import-self",
+  "global-variable-not-assigned",
+  "global-statement",
+  "global-at-module-level",
+  "unused-import",
+  "unused-variable",
+  "bare-except",
+  "binary-op-exception",
+  "bad-open-mode",
+  "shallow-copy-environ",
+  "invalid-envvar-default",
+  "subprocess-popen-preexec-fn",
+  "unspecified-encoding",
+  "useless-with-lock",
+  "nested-min-max",
+]
+ignore = [
+  "undocumented-magic-method",  # dunder methods document themselves
+  "undocumented-public-init",  # __init__ is documented on the class
+  "single-line-implicit-string-concatenation",  # conflicts with formatter
+  "missing-trailing-comma",  # conflicts with formatter
+  # Overridden Qt and pyqtgraph names are camelCase.
+  "non-lowercase-function-name",
+  "non-lowercase-parameter-name",
+  "mixed-case-variable-in-class-scope",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-pytest-style]
+fixture-parentheses = false
+mark-parentheses = false
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "ANN", "SLF", "magic-value-comparison"]
+"examples/**" = ["T20"]
 
 [tool.ruff.format]
 quote-style = "single"
-
-[tool.pytest.ini_options]
-addopts = "-v -s"
