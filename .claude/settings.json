@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(gh *)",
+      "Bash(*/gh *)",
+      "Bash(mise * gh *)",
+      "Bash(mise * gh@*)",
+      "Bash(*api.github.com*)",
+      "Bash(git credential *)",
+      "Bash(git credential-*)",
+      "Bash(git-credential-*)",
+      "Bash(keepassxc-cli *)",
+      "Bash(secret-tool *)",
+      "Read(~/.config/gh/**)"
+    ]
+  }
+}
