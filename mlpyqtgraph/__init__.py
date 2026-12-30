@@ -3,6 +3,8 @@ __init__.py for mlpyqtgraph, only functions and classes which are meant to be
 used as interface
 """
 
+from importlib.metadata import version
+
 from pyqtgraph.Qt import QtCore
 from pqthreads import config as pqthreads_config
 from pqthreads.decorator import DecoratorCore, Decorator
@@ -15,7 +17,7 @@ from . import ml_functions
 from .ml_functions import *
 
 
-__version__ = '1.0.0'
+__version__ = version('mlpyqtgraph')
 
 
 pqthreads_config.params.signal_slot_timeout = 10_000
