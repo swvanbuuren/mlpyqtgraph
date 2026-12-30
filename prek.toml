@@ -1,0 +1,25 @@
+# Git hooks, run by prek (https://prek.j178.dev); `mise run setup` installs them.
+# Quick checks only: tests and docs run in `mise run check` and in CI.
+default_install_hook_types = ["pre-commit", "commit-msg"]
+default_stages = ["pre-commit"]
+
+[[repos]]
+repo = "https://github.com/compilerla/conventional-pre-commit"
+rev = "v4.5.0"
+hooks = [{ id = "conventional-pre-commit", stages = ["commit-msg"] }]
+
+[[repos]]
+repo = "builtin"
+hooks = [
+  { id = "check-added-large-files" },
+  { id = "check-merge-conflict" },
+  { id = "check-toml" },
+  # mkdocs.yml has Python tags that a plain YAML parser rejects.
+  { id = "check-yaml", exclude = '^mkdocs\.yml$' },
+  { id = "check-json" },
+  # Changes reach master through pull requests only.
+  { id = "no-commit-to-branch", args = ["--branch", "master"] },
+  # Python files are left to ruff format.
+  { id = "end-of-file-fixer", exclude = '\.py$' },
+  { id = "trailing-whitespace", exclude = '\.py$' },
+]

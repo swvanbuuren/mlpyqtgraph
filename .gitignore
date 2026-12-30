@@ -1,9 +1,15 @@
 .vscode/
-.pytest_cache/
-doc/build/
-**/__pycache__
-mlpyqtgraph.egg-info/
+.claude/settings.local.json
+
+# Build output
+.cache/
 build/
-.venv/
-.ruff_cache/
+dist/
 site/
+*.egg-info/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
